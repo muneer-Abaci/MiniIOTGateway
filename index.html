@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Mini-IOT Gateway</title>
+    <style>
+        * {margin: 0;padding: 0;box-sizing: border-box;}
+        body {font-family: Arial, Helvetica, sans-serif;background: #f5f5f5;}
+        .form-group {margin-bottom: 1rem;text-align: left;}
+        .form-group label {display: block;color: #333;margin-bottom: 0.5rem;font-size: 0.9rem;font-weight: 500;}
+        .form-group input {width: 100%;padding: 0.7rem;border: 1px solid #d1d5db;border-radius: 10px;font-size: 0.9rem;background: #f9f9f9;}
+        .form-group input:focus {outline: none;border-color: #030405;}
+        .dropdown {width: 100%;padding: 0.7rem;border: 1px solid #d1d5db;border-radius: 20px;font-size: 0.9rem;background: #f9f9f9;}
+        .dropdown:focus {outline: none;border-color: #030508;}
+        button {cursor: pointer;border: none;border-radius: 4px;font-size: 0.9rem;}
+        button:hover {background: #0056b3;}
+        .section {margin-bottom: 2rem;border: 3px solid #e5e7eb;border-radius: 6px;padding: 1.5rem;background: #fff;}
+        .section h3 {color: #333;font-size: 1.1rem;margin-bottom: 1.5rem;font-weight: bold;}
+        h1 {color: #333;font-size: 1.8rem;margin-bottom: 2rem;text-align: center;}
+        h3 {color: #333;font-size: 1.1rem;margin-bottom: 1.5rem;font-weight: bold;}
+        .form-row {display: flex;gap: 1rem;margin-bottom: 1rem;flex-wrap: wrap;}
+        .toggle {display: flex;align-items: center;gap: 0.5rem;justify-content: center;}
+        .toggle input[type="checkbox"] {width: 18px;height: 18px;cursor: pointer;margin-bottom: 1.5rem;}
+        .toggle label {cursor: pointer;font-size: 0.9rem;color: #333;}
+        .login-container {display: flex;justify-content: center;align-items: center;min-height: 100vh;padding: 1rem;}
+        .login-card {background: #fff;padding: 2rem;border-radius: 15px;box-shadow: 20px 15px 20px 15px rgba(0,0,0,.1);width: 100%;max-width: 500px;text-align: center;}
+        .login-card h1 {color: #8B0000;font-size: 2.5em;font-weight: bold;margin-bottom: 1rem;}
+        .login-card h2 {color: #333;margin-bottom: 1.5rem;font-size: 1.2em;}
+        .login-card label {color: #020000;}
+        .login-card input {border: 1px solid #ddd;border-radius: 5px;background: #f9f9f9;font-size: 1rem;padding: .8rem;}
+        .login-card input:focus {border-color: #080909;}
+        .login-card button {width: 40%;padding: .8rem;background: #030303;color: #fff;border-radius: 10px;font-size: 1rem;margin-top: 1rem;}
+        .network-container {display: flex;height: 100vh;flex-direction: column;}
+        .sidebar {background: #011A31;color: #fff;padding: 1.5rem;display: flex;flex-direction: column;width: 100%;}
+        .sidebar a {display: block;color: #fff;text-decoration: none;padding: .8rem 1rem;margin: .2rem 0;transition: background 0.2s;}
+        .sidebar a:hover {background: rgba(255, 255, 255, 0.1);}
+        .sidebar a.active {background: #88091D;color: #fff;}
+        .sidebar .logout {background: #88091D;margin-top: auto;text-align: center;padding: .8rem;border-radius: 5px;cursor: pointer;}
+        .main {flex: 1;padding: 2rem;overflow-y: auto;}
+        .dropdown {width: 100%;padding: 0.7rem;border: 1px solid #d1d5db;border-radius: 4px;font-size: 0.9rem;background: #fff;}
+        .save-btn {background: #011A31;color: #fff;padding: 0.8rem 2rem;border-radius: 10px;float: right;margin-top: 1rem;}
+        .page-section {display: none;}
+        .page-section.active {display: block;}
+        /* Mobile-first responsive design */
+        @media (min-width: 768px) {.network-container {flex-direction: row;}.sidebar {width: 250px;flex-shrink: 0;}.form-row {flex-wrap: nowrap;}}
+        /* Tablet and desktop optimizations */
+        @media (min-width: 1024px) {.login-card {width: 500px;}.form-row {gap: 2rem;}}
+        /* Mobile specific styles */
+        @media (max-width: 767px) {.login-card {padding: 1.5rem;margin: 1rem;}.login-card h1 {font-size: 2em;}.main {padding: 1rem;}.section {padding: 1rem;}.form-row {flex-direction: column;gap: 0.5rem;}.form-row .form-group {width: 100% !important;flex: none !important;}.save-btn {width: 100%;float: none;margin-top: 1rem;}.toggle {justify-content: flex-start;}}
+        /* Small mobile devices */
+        @media (max-width: 480px) {.login-card h1 {font-size: 1.8em;}.login-card h2 {font-size: 1em;}.login-card button {width: 100%;}.section {margin-bottom: 1rem;padding: 1rem;}.main {padding: 0.5rem;}}
+    </style>
+</head>
+<body>
+    <div id="loginPage" class="page-section active">
+        <div class="login-container">
+            <div class="login-card">
+            <h1>Mini-IOT Gateway</h1><h2>Login Form</h2>
+            <form id="loginForm">
+                <div class="form-group"><label for="username">Username</label><input id="username" required placeholder="Username"></div>
+                <div class="form-group"><label for="password">Password</label><input id="password" type="password" required placeholder="Password"></div>
+                <button type="submit">Login</button>
+            </form>
+    </div></div></div>
+    <div id="networkPage" class="page-section">
+        <div class="network-container">
+            <div class="sidebar"><a href="#" class="active">Network</a><div class="logout" onclick="logout()">Logout</div></div>
+            <div class="main"><h1>Network</h1>
+                <div class="section" style="border-radius: 20px;"><h3>Wifi-Configuration</h3>
+                    <div class="section" style="border-radius: 20px;">
+                        <h3 style="text-align: center;">Ethernet Connection</h3>
+                        <div class="form-row" style="justify-content: start;">
+                            <div class="form-group" style="flex: none;width: 25%;"><label>SSID 1</label><input type="text" value=""></div>
+                            <div class="form-group" style="flex: none;width: 25%;"><label>Password 1</label><input type="password" value=""></div>
+                        </div>
+                        <div class="section" style="border-radius: 10px;">
+                            <div class="toggle" style="justify-content: start;"><h3 for="dhcp1">DHCP</h3><input type="checkbox" id="dhcp1"></div>
+                            <br />
+                            <div class="form-row" style="display: flex;gap: 2rem;width: 100%;">
+                                <div class="form-group" style="flex: 1;"><label>IP Address</label><input type="text" value="" ></div>
+                                <div class="form-group" style="flex: 1;"><label>Subnet Mask</label><input type="text" value="" ></div>
+                                <div class="form-group" style="flex: 1;"><label>Default Gateway</label><input type="text" value="" ></div>
+                            </div>
+                        </div><br /><hr /><br /><h3 style="text-align: center;">Wi-fi Connection</h3>
+                        <div class="form-row" style="display: flex;gap: 2rem;width: 100%;">
+                            <div class="form-group" style="flex: 1;"><label>SSID 2</label><input type="text"></div>
+                            <div class="form-group" style="flex: 1;"><label>Password 2</label><input type="password"></div>
+                        </div>
+                        <br />
+                        <div class="section" >
+                            <div class="toggle" style="justify-content: start;"><h3 for="dhcp2">DHCP</h3><input type="checkbox" id="dhcp2"></div><br />
+                            <div class="form-row" style="display: flex;gap: 2rem;width: 100%;">
+                                <div class="form-group" style="flex: 1;"><label>IP Address</label><input type="text" value=""></div>
+                                <div class="form-group" style="flex: 1;"><label>Subnet Mask</label><input type="text" value="" ></div>
+                                <div class="form-group" style="flex: 1;"><label>Default Gateway</label><input type="text" value="" ></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="text-align: right; margin-top: 1rem;"><button class="save-btn" style="float: none; min-width: 80px;">Save</button></div>
+                </div></div></div></div>
+    <script>
+        document.getElementById('loginForm').onsubmit = function(e) {
+            e.preventDefault();
+            let username = document.getElementById('username').value;
+            let password = document.getElementById('password').value;
+            if (username && password) {
+                // const submitBtn = document.querySelector('button[type="submit"]');
+                // const originalText = submitBtn.textContent;
+                // submitBtn.textContent = 'Logging in...';
+                // submitBtn.disabled = true;
+                // fetch('/api/auth/login', {
+                //     method: 'POST',
+                //     headers: {'Content-Type': 'application/json',},
+                //     body: JSON.stringify({username: username,password: password})
+                // })
+                // .then(response => {
+                //     if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                //     return response.json();
+                // })
+                // .then(data => {
+                    // if (data.token) localStorage.setItem('authToken', data.token);
+                    document.getElementById('loginPage').classList.remove('active');
+                    document.getElementById('networkPage').classList.add('active');
+                    loadNetworkConfiguration()
+            //     })
+            //     .catch(error => {alert('Login failed: ' + error.message);console.error('Login error:', error);})
+            //     .finally(() => {submitBtn.textContent = originalText;submitBtn.disabled = false;});
+            }
+        };
+        function loadNetworkConfiguration() {
+            const dummyData = {
+                ssid1: "Ethernet_Network_1",
+                password1: "ethernet123",
+                dhcp1: true,
+                ip1: "192.168.1.100",
+                subnet1: "255.255.255.0",
+                gateway1: "192.168.1.1",
+                ssid2: "WiFi_Network_2",
+                password2: "wifi456",
+                dhcp2: false,
+                ip2: "192.168.2.50",
+                subnet2: "255.255.255.0",
+                gateway2: "192.168.2.1"
+            };    
+            populateFormFields(dummyData);
+            // const token = localStorage.getItem('authToken');
+            // const headers = {'Content-Type': 'application/json'};
+            // // Add authorization header if token exists
+            // if (token) {headers['Authorization'] = `Bearer ${token}`;}
+            // fetch('/api/network-config', {method: 'GET',headers: headers})
+            // .then(response => {
+            //     if (!response.ok) {
+            //         if (response.status === 404) return null;
+            //         throw new Error(`HTTP error! status: ${response.status}`);
+            //     }
+            //     return response.json();
+            // })
+            // .then(data => {
+            //     if (data) populateFormFields(data);
+            // })
+            // .catch(error => {console.error('Error loading configuration:', error);});
+        }
+        function populateFormFields(data) {
+            if (data.ssid1) document.querySelector('input[type="text"]').value = data.ssid1;
+            const networkPasswordFields = document.querySelectorAll('#networkPage input[type="password"]');
+            if (data.password1 && networkPasswordFields.length >= 1) networkPasswordFields[0].value = data.password1;
+            if (data.dhcp1 !== undefined) document.getElementById('dhcp1').checked = data.dhcp1;
+            if (data.ip1) document.querySelectorAll('input[type="text"]')[1].value = data.ip1;
+            if (data.subnet1) document.querySelectorAll('input[type="text"]')[2].value = data.subnet1;
+            if (data.gateway1) document.querySelectorAll('input[type="text"]')[3].value = data.gateway1;
+            if (data.ssid2) document.querySelectorAll('input[type="text"]')[4].value = data.ssid2;
+            const networkPasswordFields2 = document.querySelectorAll('#networkPage input[type="password"]');
+            if (data.password2 && networkPasswordFields2.length >= 2) networkPasswordFields2[1].value = data.password2;
+            if (data.dhcp2 !== undefined) document.getElementById('dhcp2').checked = data.dhcp2;
+            if (data.ip2) document.querySelectorAll('input[type="text"]')[5].value = data.ip2;
+            if (data.subnet2) document.querySelectorAll('input[type="text"]')[6].value = data.subnet2;
+            if (data.gateway2) document.querySelectorAll('input[type="text"]')[7].value = data.gateway2;
+        }
+        function logout() {
+            localStorage.removeItem('authToken');
+            document.getElementById('networkPage').classList.remove('active');
+            document.getElementById('loginPage').classList.add('active');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            const saveBtn = document.querySelector('.save-btn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const formData = {
+                        ssid1: document.querySelector('input[type="text"]').value,password1: document.querySelectorAll('#networkPage input[type="password"]')[0].value,
+                        dhcp1: document.getElementById('dhcp1').checked,ip1: document.querySelectorAll('input[type="text"]')[1].value,
+                        subnet1: document.querySelectorAll('input[type="text"]')[2].value,gateway1: document.querySelectorAll('input[type="text"]')[3].value,
+                        ssid2: document.querySelectorAll('input[type="text"]')[4].value,password2: document.querySelectorAll('#networkPage input[type="password"]')[1].value,
+                        dhcp2: document.getElementById('dhcp2').checked,ip2: document.querySelectorAll('input[type="text"]')[5].value,
+                        subnet2: document.querySelectorAll('input[type="text"]')[6].value,gateway2: document.querySelectorAll('input[type="text"]')[7].value
+                    };
+                    fetch('/api/save-config', {method: 'POST',headers: {'Content-Type': 'application/json'},body: JSON.stringify(formData)})
+                    .then(response => {
+                        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        alert('Configuration saved successfully!');
+                    })
+                    .catch(error => {
+                        alert('Error saving configuration: ' + error.message);
+                        logout()
+                    });
+                });
+            }
+        });
+        
+    </script>
+</body></html>
